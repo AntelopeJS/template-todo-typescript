@@ -222,6 +222,9 @@ importers:
       knip:
         specifier: ^6.46.1
         version: 6.48.0
+      mocha:
+        specifier: ^12.0.3
+        version: 12.0.3
       mongodb-memory-server-core:
         specifier: ^11.3.0
         version: 11.4.0(bare-buffer@3.7.3)(supports-color@8.1.1)
