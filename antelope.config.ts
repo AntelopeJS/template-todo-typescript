@@ -12,13 +12,16 @@ export default defineConfig({
         reloadCommand: ["npx tsc"],
       },
     },
-    mongodb: {
+    postgres: {
       source: {
         type: "package",
-        package: "@antelopejs/mongodb",
-        version: "~1.8.15",
+        package: "@antelopejs/postgres",
+        version: "~0.4.6",
       },
-      config: { url: "mongodb://localhost:27017", database: "antelopejs" },
+      config: { url: "postgres://postgres:postgres@localhost:5432/antelopejs" },
     },
+  },
+  envOverrides: {
+    POSTGRES_URL: "modules.postgres.config.url",
   },
 });

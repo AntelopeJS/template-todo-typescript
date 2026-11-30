@@ -29,12 +29,12 @@
   "devDependencies": {
     "@antelopejs/core": "~1.24.9",
     "@antelopejs/tooling-configs": "^0.10.15",
+    "@testcontainers/postgresql": "^12.0.4",
     "@types/mocha": "^10.0.10",
     "@types/node": "^24.19.2",
     "@types/semver": "^7",
     "knip": "^6.46.1",
     "mocha": "^12.0.3",
-    "mongodb-memory-server-core": "^11.3.0",
     "oxfmt": "^0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "^7.0.2007",
