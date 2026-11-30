@@ -1,6 +1,6 @@
 ---
 name: verify-template-todo-typescript
-description: "Check a change to AntelopeJS/template-todo-typescript before pushing: the command for each kind of change, the tools and the throwaway MongoDB the tests start, how to run one test file, and what CI and the merge queue run instead. Use before you push a change to this template."
+description: "Check a change to AntelopeJS/template-todo-typescript before pushing: the command for each kind of change, the tools and the throwaway PostgreSQL the tests start, how to run one test file, and what CI and the merge queue run instead. Use before you push a change to this template."
 ---
 
 # Verify a change to template-todo-typescript
@@ -34,7 +34,7 @@ The tests are mocha suites that `ajs module test` runs in one process, one file 
 
 ## Services
 
-The tests need MongoDB and the API server, and `antelope.test.ts` starts both: a throwaway `mongodb-memory-server` instance and the API on a free port, both stopped when the run ends. Start nothing yourself. The first run downloads a MongoDB binary (about 120 MB) into `~/.cache/mongodb-binaries`; set `MONGOMS_SYSTEM_BINARY` to a local `mongod` to skip the download.
+The tests need PostgreSQL and the API server, and `antelope.test.ts` starts both: a throwaway Testcontainers PostgreSQL (needs a Docker daemon) and the API on a free port, both stopped when the run ends. Start nothing yourself. Set `PG_TEST_URL` to a disposable PostgreSQL server to skip the container.
 
 ## Left to CI
 

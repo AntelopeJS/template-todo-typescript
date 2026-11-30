@@ -1,8 +1,11 @@
 import { defineConfig } from "@antelopejs/interface-core/config";
-import { MongoMemoryServer } from "mongodb-memory-server-core";
+import {
+  PostgreSqlContainer,
+  type StartedPostgreSqlContainer,
+} from "@testcontainers/postgresql";
 import { findFreePort } from "./test/free-port";
 
-let mongod: MongoMemoryServer | undefined;
+let container: StartedPostgreSqlContainer | undefined;
 
 export default defineConfig({
   name: "antelopejs-module-test",
@@ -29,25 +32,31 @@ export default defineConfig({
       },
       config: { secret: "test-secret" },
     },
-    mongodb: {
+    postgres: {
       source: {
         type: "package",
-        package: "@antelopejs/mongodb",
-        version: "~1.8.15",
+        package: "@antelopejs/postgres",
+        version: "~0.4.6",
       },
     },
   },
   test: {
     folder: "test",
     /**
-     * Serves the API on a free port, starts a throwaway MongoDB server and
+     * Serves the API on a free port, starts a throwaway PostgreSQL server (or uses the
+     * one `PG_TEST_URL` names) and
      * points the modules to them.
      */
     async setup() {
       const port = await findFreePort();
       const apiUrl = `http://127.0.0.1:${port}`;
       process.env.TEST_API_URL = apiUrl;
-      mongod = await MongoMemoryServer.create();
+      container = process.env.PG_TEST_URL
+        ? undefined
+        : await new PostgreSqlContainer("postgres:18-alpine")
+            .withDatabase("antelopejs_test")
+            .start();
+      const url = process.env.PG_TEST_URL ?? container?.getConnectionUri();
       return {
         modules: {
           api: {
@@ -56,14 +65,12 @@ export default defineConfig({
               servers: [{ protocol: "http", host: "127.0.0.1", port }],
             },
           },
-          mongodb: {
-            config: { url: mongod.getUri(), database: "antelopejs_test" },
-          },
+          postgres: { config: { url } },
         },
       };
     },
     async cleanup() {
-      await mongod?.stop();
+      await container?.stop();
     },
   },
 });

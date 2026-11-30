@@ -28,15 +28,17 @@ my-todo/
 ├── test/
 │   ├── example.test.ts       # calls the API of the running module
 │   └── task-ownership.test.ts # one user cannot reach another user's tasks
-├── antelope.config.ts        # the project configuration, with the MongoDB module already listed
-├── antelope.test.ts          # test configuration: API, auth-jwt and an in-memory MongoDB
+├── antelope.config.ts        # the project configuration, with the PostgreSQL module already listed
+├── compose.yaml              # local PostgreSQL for development
+├── .env.example              # the POSTGRES_URL override
+├── antelope.test.ts          # test configuration: API, auth-jwt and a throwaway PostgreSQL
 ├── package.json
 └── tsconfig.json
 ```
 
 ## Create it
 
-Create a project from this template and add the modules that implement its interfaces (`@antelopejs/api`, `@antelopejs/auth-jwt` and `@antelopejs/mongodb`):
+Create a project from this template and add the modules that implement its interfaces (`@antelopejs/api`, `@antelopejs/auth-jwt` and `@antelopejs/postgres`):
 
 ```bash
 npx @antelopejs/core project init my-todo --template todo-app-typescript
@@ -44,13 +46,17 @@ cd my-todo
 npx @antelopejs/core project modules install --yes
 ```
 
-The template ships an `antelope.config.ts` that already lists `@antelopejs/mongodb`, so `npx @antelopejs/core project modules install --yes` adds only the API and auth-jwt modules next to it, with a default configuration. The project serves the API on `http://localhost:8080`, connects to MongoDB at `mongodb://localhost:27017`, and sets a placeholder JWT secret. Change the secret and the connection string there before you deploy.
+The template ships an `antelope.config.ts` that already lists `@antelopejs/postgres`, so `npx @antelopejs/core project modules install --yes` adds only the API and auth-jwt modules next to it, with a default configuration. The project serves the API on `http://localhost:8080`, connects to PostgreSQL at `postgres://postgres:postgres@localhost:5432/antelopejs`, and sets a placeholder JWT secret. Change the secret and the connection string there before you deploy, or set the connection string with the `POSTGRES_URL` environment variable (see `.env.example`).
 
-Several modules implement `@antelopejs/interface-database`, and `modules install` would pick one by the order of the interface's list, so the template names its database itself. To use another one, replace the `mongodb` entry in `antelope.config.ts`.
+Several modules implement `@antelopejs/interface-database`, and `modules install` would pick one by the order of the interface's list, so the template names its database itself. To use another one, replace the `postgres` entry in `antelope.config.ts`.
 
 ## Run it
 
-Start a MongoDB server on `localhost:27017`, then run the project:
+Start PostgreSQL with the template's `compose.yaml`, then run the project:
+
+```bash
+docker compose up -d --wait
+```
 
 ```bash
 npx @antelopejs/core project dev --watch
@@ -84,7 +90,7 @@ The `/tasks` routes and `/auth/me` answer `401` without a token and `403` with a
 pnpm test
 ```
 
-`ajs module test` builds the module and starts it with the API, auth-jwt and MongoDB modules. The tests need no running service. `antelope.test.ts` starts a throwaway MongoDB with `mongodb-memory-server-core` and serves the API on a free port. The first run downloads a MongoDB binary into `~/.cache/mongodb-binaries`. Set `MONGOMS_SYSTEM_BINARY` to use a `mongod` you already have.
+`ajs module test` builds the module and starts it with the API, auth-jwt and PostgreSQL modules. `antelope.test.ts` starts a throwaway PostgreSQL container with Testcontainers, so the tests need a running Docker daemon, and serves the API on a free port. Set `PG_TEST_URL` to a disposable PostgreSQL server to skip the container.
 
 If you rename the module in `package.json`, rename it in `antelope.config.ts` and `antelope.test.ts` too.
 
