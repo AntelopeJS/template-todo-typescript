@@ -186,29 +186,29 @@ importers:
   .:
     dependencies:
       '@antelopejs/interface-api':
-        specifier: '>=0.3.5 <0.4.0'
+        specifier: ~0.3.5
         version: 0.3.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-auth':
-        specifier: '>=0.2.2 <0.3.0'
+        specifier: ~0.2.2
         version: 0.2.2(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core':
-        specifier: '>=0.5.4 <0.6.0'
+        specifier: ~0.5.4
         version: 0.5.4
       '@antelopejs/interface-data-api':
-        specifier: '>=0.8.3 <0.9.0'
+        specifier: ~0.8.3
         version: 0.8.3(@antelopejs/interface-api-util@0.3.0(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
       '@antelopejs/interface-database':
-        specifier: '>=0.4.5 <0.5.0'
+        specifier: ~0.4.5
         version: 0.4.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-database-decorators':
-        specifier: '>=0.5.4 <0.6.0'
+        specifier: ~0.5.4
         version: 0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
     devDependencies:
       '@antelopejs/core':
         specifier: ~1.25.0
         version: 1.25.0(mocha@12.0.3)
       '@antelopejs/tooling-configs':
-        specifier: ^0.10.15
+        specifier: ~0.10.15
         version: 0.10.19(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))
       '@testcontainers/postgresql':
         specifier: ^12.0.4
