@@ -186,30 +186,30 @@ importers:
   .:
     dependencies:
       '@antelopejs/interface-api':
-        specifier: '>=0.3.5 <0.4.0'
+        specifier: ~0.3.5
         version: 0.3.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-auth':
-        specifier: '>=0.2.2 <0.3.0'
+        specifier: ~0.2.2
         version: 0.2.2(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core':
-        specifier: '>=0.5.4 <0.6.0'
+        specifier: ~0.5.4
         version: 0.5.4
       '@antelopejs/interface-data-api':
-        specifier: '>=0.8.3 <0.9.0'
+        specifier: ~0.8.3
         version: 0.8.3(@antelopejs/interface-api-util@0.3.0(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database-decorators@0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4)))(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
       '@antelopejs/interface-database':
-        specifier: '>=0.4.5 <0.5.0'
+        specifier: ~0.4.5
         version: 0.4.5(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-database-decorators':
-        specifier: '>=0.5.4 <0.6.0'
+        specifier: ~0.5.4
         version: 0.5.4(@antelopejs/interface-api@0.3.5(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)(@antelopejs/interface-database@0.4.5(@antelopejs/interface-core@0.5.4))
     devDependencies:
       '@antelopejs/core':
         specifier: ~1.25.0
         version: 1.25.0(mocha@12.0.3)
       '@antelopejs/tooling-configs':
-        specifier: ^0.10.15
-        version: 0.10.16(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))
+        specifier: ~0.10.15
+        version: 0.10.19(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))
       '@testcontainers/postgresql':
         specifier: ^12.0.4
         version: 12.2.2(bare-buffer@3.7.3)(supports-color@8.1.1)
@@ -294,8 +294,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': '>=0.5.1 <0.6.0'
 
-  '@antelopejs/tooling-configs@0.10.16':
-    resolution: {integrity: sha512-jvircwfwoKbRCOn4UwOiYJIFoYYsk5XfmoGjwKghYaVl+eeHfJx9G+CfQQX8w5/EDXPXrcjzpt3P+g1yidNmtA==}
+  '@antelopejs/tooling-configs@0.10.19':
+    resolution: {integrity: sha512-ORneFLvOwds36MnYKq9A0e1YIEhnbF4ZxD1/6tYjRgJWutmZy4X88CJyutUT2HOWo1dT2Nyo6cJv6agoU3CA1w==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -1232,6 +1232,10 @@ packages:
     resolution: {integrity: sha512-/rFeCpNJQbhSZjGVwO9RFV3xPqbnERS8MmIQzCtD/zl6gpJuV/bMLuN92oG3F7d8oDEHHRrujSXNUr8fpjntKw==}
     engines: {node: '>=18'}
 
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
+
   compress-commons@6.0.2:
     resolution: {integrity: sha512-6FqVXeETqWPoGcfzrXb37E50NP0LXT8kAMu5ooZayhWWdgEY4lBEEcbQNXtkuKQsGduxiIcI4gOTsxTmuq/bSg==}
     engines: {node: '>= 14'}
@@ -1281,9 +1285,9 @@ packages:
     resolution: {integrity: sha512-avsq/xk4YPIrn0CgleX5bjT9Y8IT1p9PxrNQ++RBQ2WEyFfHCTDsT9kmyxz+H/axnjAwg8wJWEIuPGOUuNupiA==}
     engines: {node: '>= 14.17'}
 
-  dts-bundle-generator@9.5.1:
-    resolution: {integrity: sha512-DxpJOb2FNnEyOzMkG11sxO2dmxPjthoVWxfKqWYJ/bI/rT1rvTMktF5EKjAYrRZu6Z6t3NhOUZ0sZ5ZXevOfbA==}
-    engines: {node: '>=14.0.0'}
+  dts-bundle-generator@10.0.0:
+    resolution: {integrity: sha512-1K3NXbPWfAEVPqnNFprwsomTRK4BcL3hkjh4XosuUiPKq8Hf0oVmBVHtMeS303UsooDfD3q3//K5+OmhbxRqhg==}
+    engines: {node: '>=24.0.0'}
     hasBin: true
 
   eastasianwidth@0.2.0:
@@ -1883,10 +1887,10 @@ snapshots:
     dependencies:
       '@antelopejs/interface-core': 0.5.4
 
-  '@antelopejs/tooling-configs@0.10.16(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))':
+  '@antelopejs/tooling-configs@0.10.19(knip@6.48.0)(oxfmt@0.80.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2008))':
     dependencies:
       '@oxlint/plugins': 1.95.0
-      dts-bundle-generator: 9.5.1
+      dts-bundle-generator: 10.0.0
       minimatch: 10.2.6
       semver: 7.8.6
       typescript: 6.0.3
@@ -2528,6 +2532,8 @@ snapshots:
 
   commander@13.1.0: {}
 
+  commander@15.1.0: {}
+
   compress-commons@6.0.2:
     dependencies:
       crc-32: 1.2.2
@@ -2589,10 +2595,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  dts-bundle-generator@9.5.1:
+  dts-bundle-generator@10.0.0:
     dependencies:
-      typescript: 7.0.2
-      yargs: 17.7.3
+      commander: 15.1.0
+      typescript: 6.0.3
 
   eastasianwidth@0.2.0: {}
 
