@@ -2,6 +2,8 @@
 
 An AntelopeJS module template: a todo API with JWT authentication, on `@antelopejs/interface-api`, `interface-auth`, `interface-data-api` and the database interfaces. `ajs` copies the whole repository, this file included, into each module it creates from the template.
 
+The `@antelopejs/core` skills sync into `.claude/skills` and `.agents/skills` on install (run `/antelopejs:sync-skills` in an older project); start with the `antelopejs` skill.
+
 ## Layout
 
 - `src/index.ts` imports `./db`, `./routes` and `./data-api`. Those imports register the decorated tables, models and controllers, so keep them even though nothing reads their exports.
