@@ -16,7 +16,8 @@
     "format:check": "oxfmt --check .",
     "knip": "knip",
     "suppressions": "antelopejs-suppressions",
-    "suppressions:update": "antelopejs-suppressions --update"
+    "suppressions:update": "antelopejs-suppressions --update",
+    "postinstall": "agent-skills sync"
   },
   "dependencies": {
     "@antelopejs/interface-api": "~0.3.5",
@@ -27,6 +28,7 @@
     "@antelopejs/interface-database-decorators": "~0.5.4"
   },
   "devDependencies": {
+    "@antelopejs/agent-skills": "~0.11.2",
     "@antelopejs/core": "~1.25.0",
     "@antelopejs/tooling-configs": "~0.10.15",
     "@testcontainers/postgresql": "^12.0.4",
