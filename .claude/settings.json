@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "antelopejs": {
+      "source": {
+        "source": "github",
+        "repo": "AntelopeJS/agent-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "antelopejs@antelopejs": true
+  }
+}
