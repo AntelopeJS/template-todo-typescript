@@ -28,9 +28,12 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/auth-jwt",
-        version: "~1.1.3",
+        version: "~1.2.0",
       },
-      config: { secret: "test-secret" },
+      config: {
+        secret:
+          "test-only-jwt-secret-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGH",
+      },
     },
     postgres: {
       source: {
