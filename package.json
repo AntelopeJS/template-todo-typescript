@@ -17,7 +17,8 @@
     "knip": "knip",
     "suppressions": "antelopejs-suppressions",
     "suppressions:update": "antelopejs-suppressions --update",
-    "postinstall": "agent-skills sync"
+    "postinstall": "agent-skills sync",
+    "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },
   "dependencies": {
     "@antelopejs/interface-api": "~0.3.5",
@@ -30,7 +31,7 @@
   "devDependencies": {
     "@antelopejs/agent-skills": "~0.11.3",
     "@antelopejs/core": "~1.25.0",
-    "@antelopejs/tooling-configs": "~0.10.15",
+    "@antelopejs/tooling-configs": "~0.11.0",
     "@testcontainers/postgresql": "^12.0.4",
     "@types/mocha": "^10.0.10",
     "@types/node": "^24.19.2",
