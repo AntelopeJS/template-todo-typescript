@@ -5,12 +5,12 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "ajs project run -w",
-    "test": "ajs module test --timeout 30000",
+    "test": "node scripts/test.mjs",
     "checks": "antelopejs-checks",
     "size": "antelopejs-check-size",
     "sync": "antelopejs-sync --profile template",
     "sync:check": "antelopejs-sync --check --profile template",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p tsconfig.config.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p scripts && tsc --noEmit -p tsconfig.config.json",
     "lint": "oxlint",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
@@ -21,12 +21,12 @@
     "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },
   "dependencies": {
-    "@antelopejs/interface-api": "~0.3.5",
-    "@antelopejs/interface-auth": "~0.2.2",
+    "@antelopejs/interface-api": "~0.4.0",
+    "@antelopejs/interface-auth": "~0.3.0",
     "@antelopejs/interface-core": "~0.5.4",
-    "@antelopejs/interface-data-api": "~0.8.3",
+    "@antelopejs/interface-data-api": "~0.9.0",
     "@antelopejs/interface-database": "~0.4.5",
-    "@antelopejs/interface-database-decorators": "~0.5.4"
+    "@antelopejs/interface-database-decorators": "~0.6.0"
   },
   "devDependencies": {
     "@antelopejs/agent-skills": "~0.13.0",
