@@ -32,6 +32,8 @@ jobs:
       test-job: true
       affected-tests: true
       module-locks: true
+      # The tests start a Linux PostgreSQL container, which Windows runners cannot run
+      windows: false
       nightly: ${{ inputs.nightly == true }}
   module-locks:
     needs: ci
