@@ -27,6 +27,21 @@ async function longestStall(action: () => Promise<Response>) {
   return delay.max / 1e6;
 }
 
+/** The shortest of three refused logins, in milliseconds. */
+async function refusalDuration(email: string) {
+  const durations: number[] = [];
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const start = performance.now();
+    const response = await request("POST", "/auth/login", undefined, {
+      email,
+      password: "wrong-password",
+    });
+    durations.push(performance.now() - start);
+    assert.strictEqual(response.status, 401);
+  }
+  return Math.min(...durations);
+}
+
 describe("accounts", function () {
   this.timeout(BOOT_HOOK_TIMEOUT_MS);
 
@@ -48,6 +63,16 @@ describe("accounts", function () {
     assert.ok(
       Math.min(...stalls) < hashDuration() / 2,
       `the event loop stood still for ${stalls.join(", ")} ms`,
+    );
+  });
+
+  it("takes as long to refuse an unknown email as a wrong password, not a fraction of it", async () => {
+    assert.strictEqual((await register("known@example.com")).status, 200);
+    const known = await refusalDuration("known@example.com");
+    const unknown = await refusalDuration("unknown@example.com");
+    assert.ok(
+      unknown > known / 2,
+      `an unknown email took ${unknown} ms, a wrong password ${known} ms`,
     );
   });
 });
