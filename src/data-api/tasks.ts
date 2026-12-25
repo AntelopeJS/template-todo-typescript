@@ -40,21 +40,15 @@ function notFound() {
 }
 
 /**
- * Whether the task `id` exists, has an owner, and that owner is `caller`.
- * False when the row is missing, has no `userId`, or the token has no `userId`.
+ * The ids among `ids` that name tasks belonging to `caller`, read in one query.
+ * Leaves out a missing row, a row without `userId`, and every row when the token
+ * has no `userId`.
  */
-async function isOwnTask(model: TaskModel, id: string, caller: AuthUser) {
-  const task = await model.get(id);
-  const owner = task?.userId;
-  return owner != null && owner === caller.userId;
-}
-
-/** The ids among `ids` that name tasks belonging to `caller`. */
 async function ownTaskIds(model: TaskModel, ids: string[], caller: AuthUser) {
-  const owned = await Promise.all(
-    ids.map((id) => isOwnTask(model, id, caller)),
-  );
-  return ids.filter((_id, index) => owned[index]);
+  const tasks = await model.getBy("_id", ...ids);
+  return tasks
+    .filter(({ userId }) => userId != null && userId === caller.userId)
+    .map(({ _id }) => _id);
 }
 
 /**
@@ -147,7 +141,8 @@ const OwnedTaskRoutes = {
       caller: AuthUser,
     ) {
       const fields = await writableFields(this, "edit", params, body);
-      if (!(await isOwnTask(this.taskModel, params.id, caller))) {
+      const [ownId] = await ownTaskIds(this.taskModel, [params.id], caller);
+      if (ownId === undefined) {
         return notFound();
       }
       await this.taskModel.updateTask(params.id, fields);
