@@ -67,7 +67,7 @@ Register, log in, and send the token in the `x-antelopejs-auth` header:
 ```bash
 curl -X POST localhost:8080/auth/register -d '{"email":"me@example.com","password":"secret"}'
 TOKEN=$(curl -s -X POST localhost:8080/auth/login -d '{"email":"me@example.com","password":"secret"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
-curl -X POST localhost:8080/tasks/new -H "x-antelopejs-auth: $TOKEN" -d '{"title":"Try AntelopeJS"}'
+curl -X POST localhost:8080/tasks/new -H "x-antelopejs-auth: $TOKEN" -H "Content-Type: application/json" -d '{"title":"Try AntelopeJS"}'
 curl localhost:8080/tasks/list -H "x-antelopejs-auth: $TOKEN"
 ```
 
