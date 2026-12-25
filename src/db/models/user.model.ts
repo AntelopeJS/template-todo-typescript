@@ -21,19 +21,18 @@ export class UserModel extends UserModelBase {
   /**
    * Create a new user.
    * Sets `createdAt` and `updatedAt` to the current time. `@Hashed()` stores
-   * only a hash of `password`.
+   * only a hash of `password`, computed on the thread pool.
    *
-   * @param userData The user's email and password
+   * @param credentials The user's email and password
    * @throws DuplicateKeyError when a user already has that email
    */
-  async createUser(userData: Pick<User, "email" | "password">) {
+  async createUser({ email, password }: Pick<User, "email" | "password">) {
     const now = new Date();
+    const user = new User();
+    Object.assign(user, { email, createdAt: now, updatedAt: now });
+    await user.setHashAsync("password", password);
 
-    await this.insert({
-      ...userData,
-      createdAt: now,
-      updatedAt: now,
-    });
+    await this.insert(user);
   }
 
   /**

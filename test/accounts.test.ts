@@ -1,4 +1,6 @@
 import assert from "node:assert";
+import { randomBytes, scryptSync } from "node:crypto";
+import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import { BOOT_HOOK_TIMEOUT_MS, request } from "./api.ts";
 
 function register(email: string) {
@@ -6,6 +8,23 @@ function register(email: string) {
     email,
     password: "secret1",
   });
+}
+
+/** Milliseconds one password hash takes on this host, with the cost `@Hashed()` uses. */
+function hashDuration() {
+  const cost = { N: 2 ** 15, r: 8, p: 3, maxmem: 2 ** 28 };
+  const start = performance.now();
+  scryptSync("secret1", randomBytes(16), 32, cost);
+  return performance.now() - start;
+}
+
+/** The longest time in milliseconds the event loop stood still during `action`. */
+async function longestStall(action: () => Promise<Response>) {
+  const delay = monitorEventLoopDelay({ resolution: 1 });
+  delay.enable();
+  await action();
+  delay.disable();
+  return delay.max / 1e6;
 }
 
 describe("accounts", function () {
@@ -18,6 +37,17 @@ describe("accounts", function () {
     assert.deepStrictEqual(
       responses.map(({ status }) => status).sort((a, b) => a - b),
       [200, 409, 409, 409, 409, 409],
+    );
+  });
+
+  it("serves other requests while it hashes a password, not after", async () => {
+    const stalls: number[] = [];
+    for (const name of ["first", "second", "third"]) {
+      stalls.push(await longestStall(() => register(`${name}@example.com`)));
+    }
+    assert.ok(
+      Math.min(...stalls) < hashDuration() / 2,
+      `the event loop stood still for ${stalls.join(", ")} ms`,
     );
   });
 });
