@@ -24,6 +24,7 @@ export class UserModel extends UserModelBase {
    * only a hash of `password`.
    *
    * @param userData The user's email and password
+   * @throws DuplicateKeyError when a user already has that email
    */
   async createUser(userData: Pick<User, "email" | "password">) {
     const now = new Date();

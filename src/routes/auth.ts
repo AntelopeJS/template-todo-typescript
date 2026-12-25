@@ -8,6 +8,7 @@ import {
   RawBody,
 } from "@antelopejs/interface-api";
 import { SignRaw, Authentication } from "@antelopejs/interface-auth";
+import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { Model } from "@antelopejs/interface-database-decorators";
 import { UserModel } from "../db";
 
@@ -47,6 +48,10 @@ export interface AuthUser {
   email: string;
 }
 
+function emailTaken() {
+  return new HTTPResult(409, "User with this email already exists");
+}
+
 /**
  * Authentication routes under `/auth`: registration, login and the current
  * user's profile.
@@ -78,10 +83,17 @@ export class AuthController extends Controller("/auth") {
 
     const existingUser = await this.userModel.getUserByEmail(email);
     if (existingUser) {
-      return new HTTPResult(409, "User with this email already exists");
+      return emailTaken();
     }
 
-    await this.userModel.createUser({ email, password });
+    try {
+      await this.userModel.createUser({ email, password });
+    } catch (error) {
+      if (IsDuplicateKeyError(error)) {
+        return emailTaken();
+      }
+      throw error;
+    }
   }
 
   /**
