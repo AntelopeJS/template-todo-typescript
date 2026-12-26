@@ -52,7 +52,7 @@ Several modules implement `@antelopejs/interface-database`, and `modules install
 
 ## Run it
 
-Start PostgreSQL with the template's `compose.yaml`, then run the project:
+Start PostgreSQL with the template's `compose.yaml`, which publishes it on `127.0.0.1` only, then run the project:
 
 ```bash
 docker compose up -d --wait

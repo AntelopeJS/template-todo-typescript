@@ -8,8 +8,9 @@ import {
   RawBody,
 } from "@antelopejs/interface-api";
 import { SignRaw, Authentication } from "@antelopejs/interface-auth";
+import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { Model } from "@antelopejs/interface-database-decorators";
-import { UserModel } from "../db";
+import { User, UserModel } from "../db";
 
 const TOKEN_EXPIRY = "24h";
 
@@ -47,6 +48,10 @@ export interface AuthUser {
   email: string;
 }
 
+function emailTaken() {
+  return new HTTPResult(409, "User with this email already exists");
+}
+
 /**
  * Authentication routes under `/auth`: registration, login and the current
  * user's profile.
@@ -78,17 +83,25 @@ export class AuthController extends Controller("/auth") {
 
     const existingUser = await this.userModel.getUserByEmail(email);
     if (existingUser) {
-      return new HTTPResult(409, "User with this email already exists");
+      return emailTaken();
     }
 
-    await this.userModel.createUser({ email, password });
+    try {
+      await this.userModel.createUser({ email, password });
+    } catch (error) {
+      if (IsDuplicateKeyError(error)) {
+        return emailTaken();
+      }
+      throw error;
+    }
   }
 
   /**
    * `POST /auth/login`: checks an email and password and returns the user with
    * a token valid for 24 hours. Answers 400 when the body is not a JSON object
    * with string fields or a field is empty, and 401 when the credentials do not
-   * match.
+   * match. An unknown email costs one hash too: a user without a stored password
+   * matches none.
    */
   @Post("/login")
   async login(@RawBody() body: Buffer) {
@@ -99,12 +112,11 @@ export class AuthController extends Controller("/auth") {
     const { email, password } = credentials;
 
     const user = await this.userModel.getUserByEmail(email);
-    if (!user) {
-      return new HTTPResult(401, "Invalid credentials");
-    }
-
-    const isPasswordMatch = await user.testHashAsync("password", password);
-    if (!isPasswordMatch) {
+    const isPasswordMatch = await (user ?? new User()).testHashAsync(
+      "password",
+      password,
+    );
+    if (!user || !isPasswordMatch) {
       return new HTTPResult(401, "Invalid credentials");
     }
 
