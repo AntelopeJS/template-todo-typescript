@@ -85,7 +85,7 @@ function isTextList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(isText);
 }
 
-/** Sends a request to the API, with the token in the auth header when there is one. */
+/** Sends a JSON request to the API, with the token in the auth header when there is one. */
 export function request(
   method: string,
   path: string,
@@ -94,7 +94,10 @@ export function request(
 ): Promise<Response> {
   return fetch(`${API_URL}${path}`, {
     method,
-    headers: token ? { "x-antelopejs-auth": token } : {},
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { "x-antelopejs-auth": token }),
+    },
     ...(body !== undefined && { body: JSON.stringify(body) }),
   });
 }
