@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { randomBytes } from "node:crypto";
 import {
   BOOT_HOOK_TIMEOUT_MS,
   request,
@@ -79,4 +80,26 @@ describe("auth bodies", () => {
     });
     assert.strictEqual(wrong.status, 401);
   });
+});
+
+describe("emails the database cannot store", () => {
+  const password = "secret1";
+
+  for (const [name, path, email] of [
+    ["register with a NUL", "/auth/register", "a\0b@example.com"],
+    ["login with a NUL", "/auth/login", "a\0b@example.com"],
+    [
+      "register longer than 254 characters",
+      "/auth/register",
+      `${randomBytes(3000).toString("hex")}@example.com`,
+    ],
+  ]) {
+    it(`answers 400 to a ${name}`, async () => {
+      const response = await request("POST", path, undefined, {
+        email,
+        password,
+      });
+      assert.strictEqual(response.status, 400);
+    });
+  }
 });
