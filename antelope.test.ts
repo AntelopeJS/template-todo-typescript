@@ -21,7 +21,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/api",
-        version: "~1.9.0",
+        version: "~1.10.0",
       },
     },
     "auth-jwt": {
