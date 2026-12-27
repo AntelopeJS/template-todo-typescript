@@ -19,6 +19,7 @@ export interface TaskFields {
 /** A task as the `get` and `list` routes answer it. */
 export interface TaskView {
   title: string;
+  description?: string;
   userId: string;
   createdAt: string;
   updatedAt: string;
@@ -45,6 +46,7 @@ function isTaskView(value: unknown): value is TaskView {
     isObject(value) &&
     "title" in value &&
     typeof value.title === "string" &&
+    (!("description" in value) || typeof value.description === "string") &&
     "userId" in value &&
     typeof value.userId === "string" &&
     "createdAt" in value &&

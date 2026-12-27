@@ -9,7 +9,7 @@ CI and the merge queue test everything. You test what you changed: run the row o
 
 ## Setup
 
-Once per checkout: Node from `.nvmrc` (26) and pnpm from `packageManager` (10.34.9, through corepack), then:
+Once per checkout: Node from `.nvmrc` and the pnpm version that `packageManager` in `package.json` names, then:
 
 ```sh
 pnpm install --frozen-lockfile
