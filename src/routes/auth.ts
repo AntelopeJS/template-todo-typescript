@@ -48,6 +48,13 @@ export interface AuthUser {
   email: string;
 }
 
+/** The longest email address mail servers accept (RFC 5321). */
+const MAX_EMAIL_LENGTH = 254;
+
+function invalidEmail() {
+  return new HTTPResult(400, "Email is not valid");
+}
+
 function emailTaken() {
   return new HTTPResult(409, "User with this email already exists");
 }
@@ -66,8 +73,8 @@ export class AuthController extends Controller("/auth") {
   /**
    * `POST /auth/register`: creates a user from an email and a password of at
    * least 6 characters. Answers 400 when the body is not a JSON object with string
-   * fields, a field is empty, or the password is too short, and 409 when the
-   * email is taken.
+   * fields, a field is empty, the password is too short, or the email holds NUL
+   * or is longer than 254 characters, and 409 when the email is taken.
    */
   @Post("/register")
   async register(@RawBody() body: Buffer) {
@@ -76,6 +83,10 @@ export class AuthController extends Controller("/auth") {
       return new HTTPResult(400, "Email and password are required");
     }
     const { email, password } = credentials;
+
+    if (email.includes("\0") || email.length > MAX_EMAIL_LENGTH) {
+      return invalidEmail();
+    }
 
     if (password.length < 6) {
       return new HTTPResult(400, "Password must be at least 6 characters long");
@@ -99,8 +110,8 @@ export class AuthController extends Controller("/auth") {
   /**
    * `POST /auth/login`: checks an email and password and returns the user with
    * a token valid for 24 hours. Answers 400 when the body is not a JSON object
-   * with string fields or a field is empty, and 401 when the credentials do not
-   * match. An unknown email costs one hash too: a user without a stored password
+   * with string fields, a field is empty or the email holds NUL, and 401 when
+   * the credentials do not match. An unknown email costs one hash too: a user without a stored password
    * matches none.
    */
   @Post("/login")
@@ -110,6 +121,10 @@ export class AuthController extends Controller("/auth") {
       return new HTTPResult(400, "Email and password are required");
     }
     const { email, password } = credentials;
+
+    if (email.includes("\0")) {
+      return invalidEmail();
+    }
 
     const user = await this.userModel.getUserByEmail(email);
     const isPasswordMatch = await (user ?? new User()).testHashAsync(
