@@ -54,7 +54,9 @@ async function ownTaskIds(model: TaskModel, ids: string[], caller: AuthUser) {
 /**
  * Reads a `new` or `edit` body as the default routes do: checks the
  * `@Mandatory` and `@Validator` fields, then keeps only the fields `@Access`
- * lets the client write.
+ * lets the client write. An `edit` returns only the fields the body holds, so
+ * the others keep their stored value: `WriteProperties` writes every writable
+ * field unless it gets a stored row, so `edit` passes it an empty one.
  */
 async function writableFields(
   host: TaskRouteHost,
@@ -68,7 +70,8 @@ async function writableFields(
     Validation.MandatoryFields(meta, data, action);
   }
   await Validation.ValidateTypes(meta, data);
-  return Query.WriteProperties(host, meta, data, action);
+  const stored = action === "edit" ? {} : undefined;
+  return Query.WriteProperties(host, meta, data, action, stored);
 }
 
 /**
