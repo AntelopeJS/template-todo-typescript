@@ -26,12 +26,18 @@ import {
   Mandatory,
   ModelReference,
   Sortable,
+  Validator,
 } from "@antelopejs/interface-data-api/metadata";
 import { Model } from "@antelopejs/interface-database-decorators";
 
 /** The part of {@link TaskDataAPI} that the task routes use. */
 interface TaskRouteHost {
   taskModel: TaskModel;
+}
+
+/** Whether a value is a string PostgreSQL can store: it refuses NUL. */
+function isText(value: unknown): value is string {
+  return typeof value === "string" && !value.includes("\0");
 }
 
 /** The answer the default `get` route gives for an id that names no row. */
@@ -192,10 +198,12 @@ export class TaskDataAPI extends DataController(
   @Listable()
   @Sortable()
   @Mandatory("new", "edit")
+  @Validator((value) => value !== "" && isText(value))
   @Access(AccessMode.ReadWrite)
   declare title: string;
 
   @Listable()
+  @Validator((value) => value === null || isText(value))
   @Access(AccessMode.ReadWrite)
   declare description: string;
 

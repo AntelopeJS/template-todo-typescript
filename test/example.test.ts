@@ -82,3 +82,39 @@ describe("todo API", () => {
     ]);
   });
 });
+
+describe("task field types", () => {
+  let token: string;
+
+  before(async function () {
+    this.timeout(BOOT_HOOK_TIMEOUT_MS);
+    const credentials = { email: "types@example.com", password: "password" };
+    await request("POST", "/auth/register", undefined, credentials);
+    const login = await request("POST", "/auth/login", undefined, credentials);
+    ({ token } = await readLogin(login));
+  });
+
+  const REFUSED: Array<[string, string]> = [
+    ["a null title", '{"title":null}'],
+    ["an empty title", '{"title":""}'],
+    ["a numeric title", '{"title":5}'],
+    ["an object title", '{"title":{"a":1}}'],
+    ["a title holding NUL", '{"title":"a\\u0000b"}'],
+    ["an array description", '{"title":"t","description":[1]}'],
+    ["a description holding NUL", '{"title":"t","description":"\\u0000"}'],
+  ];
+
+  for (const [name, body] of REFUSED) {
+    it(`answers 400 to a new task with ${name}`, async () => {
+      const response = await fetch(`${process.env.TEST_API_URL}/tasks/new`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-antelopejs-auth": token,
+        },
+        body,
+      });
+      assert.strictEqual(response.status, 400);
+    });
+  }
+});
