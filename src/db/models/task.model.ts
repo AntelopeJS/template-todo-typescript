@@ -46,7 +46,7 @@ export class TaskModel extends TaskModelBase {
    */
   async updateTask(
     id: string,
-    taskData: Partial<Omit<Task, "id" | "createdAt">>,
+    taskData: Partial<Omit<Task, "_id" | "createdAt">>,
   ) {
     const updateData = {
       ...taskData,
