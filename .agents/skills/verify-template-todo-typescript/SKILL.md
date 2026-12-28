@@ -24,13 +24,13 @@ Run every command below through pnpm (`pnpm exec`, `pnpm run`), never `npx`: `np
 | Source in `src/` | `pnpm exec oxlint <changed files>`, `pnpm exec oxfmt --check <changed files>`, `pnpm run typecheck`, then the test file that covers it: `pnpm exec ajs module test --timeout 30000 -f test/<name>.test.ts` |
 | A test in `test/` | `pnpm exec oxlint <changed files>`, `pnpm exec oxfmt --check <changed files>`, `pnpm run typecheck`, `pnpm exec ajs module test --timeout 30000 -f test/<name>.test.ts` |
 | `antelope.test.ts` or a provider module range in it | `pnpm run typecheck`, then one test file as above. After changing a provider range, delete `antelope-lock/` and run `pnpm test` once to record the new module locks |
-| `package.json` dependencies | `pnpm install`, `pnpm run knip`, `pnpm run typecheck`. `pnpm run checks` also runs the `dependency:ranges` step that checks the `@antelopejs/*` ranges |
+| `package.json` dependencies | `pnpm install`, `pnpm run knip`, `pnpm run typecheck`. `pnpm exec antelopejs-checks --registry` for the `@antelopejs/*` ranges, which `pnpm run checks` does not check in full |
 | Lint, format, knip or TypeScript config | `pnpm run lint`, `pnpm run format:check`, `pnpm run knip`, `pnpm run typecheck` |
 | Docs (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`, a skill) | `pnpm exec oxfmt --check <changed files>`, and `pnpm run sync:check` when the file is one sync writes (the AGENTS.md block, `.agents/skills/technical-writing`, `.agents/skills/unslop`) |
 | `.github/workflows/ci.yml`, `@antelopejs/tooling-configs` version | `pnpm run sync` and commit what it writes, then `pnpm run sync:check`. Never edit what sync writes by hand |
 | Other workflows (`module-locks.yml`) | No local command: CI runs them on the pull request |
 
-The tests are mocha suites that `ajs module test` runs in one process, one file after another, so a scoped run uses one worker. `-f` is repeatable for more than one file. The typecheck covers `src/`, `test/` and `tsconfig.config.json` and takes a few seconds, so it runs whole.
+The tests are mocha suites that `ajs module test` runs in one process, one file after another, so a scoped run uses one worker. `-f` is repeatable for more than one file. The typecheck covers `src/`, `test/`, `scripts/` and `tsconfig.config.json` and takes a few seconds, so it runs whole.
 
 ## Services
 
@@ -40,8 +40,8 @@ The tests need PostgreSQL and the API server, and `antelope.test.ts` starts both
 
 `.github/workflows/ci.yml` calls `AntelopeJS/.github/.github/workflows/ci-node.yml@v2`. Read the result of its jobs on your pull request; rerun none of it locally, except the scoped command of a failing check to reproduce it.
 
-- `ci / Node .nvmrc` runs `pnpm run checks` (typecheck, lint, format, knip, size, suppressions, `sync:check`, the dependency ranges) and then the test suite on Linux. On a pull request it runs only the affected tests; in the merge queue and on `main` it runs all of them.
-- The nightly schedule (and `workflow_dispatch` with `nightly`) adds the Windows legs and `ci / Stress`, which runs the tests repeatedly beside busy loops.
+- `ci / Node .nvmrc` runs `pnpm run checks` (typecheck, lint, format, knip, size, suppressions, `sync:check`) and then the whole test suite on Linux, on a pull request and in the merge queue. A pull request that changes only `README.md` skips the tests, and a push to `main` runs neither.
+- The Sunday run of the nightly schedule, and a `workflow_dispatch` with `nightly`, add the Windows leg and `ci / Stress`, which runs the tests repeatedly beside busy loops.
 - `module-locks` (in `ci.yml`, and `module-locks.yml` on its own schedule) refreshes `antelope-lock/`.
 - `verdict` fails when one of these jobs failed or was cancelled. The required checks are `ci / checks` and `verdict`.
 
