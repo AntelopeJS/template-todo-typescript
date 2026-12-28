@@ -92,6 +92,8 @@ pnpm test
 
 `ajs module test` builds the module and starts it with the API, auth-jwt and PostgreSQL modules. `antelope.test.ts` starts a throwaway PostgreSQL container with Testcontainers, so the tests need a running Docker daemon, and serves the API on a free port. Set `PG_TEST_URL` to a disposable PostgreSQL server to skip the container.
 
+Arguments go to `ajs module test`, so `pnpm test -f test/example.test.ts` runs one file.
+
 If you rename the module in `package.json`, rename it in `antelope.config.ts` and `antelope.test.ts` too.
 
 ## Next steps

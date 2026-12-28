@@ -54,12 +54,13 @@ export default defineConfig({
       const port = await findFreePort();
       const apiUrl = `http://127.0.0.1:${port}`;
       process.env.TEST_API_URL = apiUrl;
-      container = process.env.PG_TEST_URL
-        ? undefined
-        : await new PostgreSqlContainer("postgres:18-alpine")
-            .withDatabase("antelopejs_test")
-            .start();
-      const url = process.env.PG_TEST_URL ?? container?.getConnectionUri();
+      let url = process.env.PG_TEST_URL;
+      if (!url) {
+        container = await new PostgreSqlContainer("postgres:18-alpine")
+          .withDatabase("antelopejs_test")
+          .start();
+        url = container.getConnectionUri();
+      }
       return {
         modules: {
           api: {
