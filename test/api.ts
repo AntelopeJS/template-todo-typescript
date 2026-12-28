@@ -1,7 +1,15 @@
 import assert from "node:assert";
+import { randomUUID } from "node:crypto";
 
 /** Address of the API that the `antelope.test.ts` setup serves for this suite. */
 const API_URL = process.env.TEST_API_URL;
+
+const RUN_ID = randomUUID();
+
+/** An email no earlier run registered, so runs can share the database `PG_TEST_URL` names. */
+export function testEmail(name: string) {
+  return `${name}-${RUN_ID}@example.com`;
+}
 
 /** The email and password of a registration or login body. */
 export interface Credentials {

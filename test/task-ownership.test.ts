@@ -6,6 +6,7 @@ import {
   readLogin,
   readTask,
   request,
+  testEmail,
   type Credentials,
   type TaskFields,
 } from "./api.ts";
@@ -19,8 +20,11 @@ interface Session {
   userId: string;
 }
 
-async function signIn(email: string): Promise<Session> {
-  const credentials: Credentials = { email, password: "password" };
+async function signIn(name: string): Promise<Session> {
+  const credentials: Credentials = {
+    email: testEmail(name),
+    password: "password",
+  };
   const register = await request(
     "POST",
     "/auth/register",
@@ -61,8 +65,8 @@ describe("task ownership", () => {
 
   before(async function () {
     this.timeout(BOOT_HOOK_TIMEOUT_MS);
-    alice = await signIn("alice@example.com");
-    bob = await signIn("bob@example.com");
+    alice = await signIn("alice");
+    bob = await signIn("bob");
   });
 
   it("sets the owner from the token and ignores a forged userId", async () => {

@@ -4,6 +4,7 @@ import {
   BOOT_HOOK_TIMEOUT_MS,
   request,
   requestText,
+  testEmail,
   type Credentials,
 } from "./api.ts";
 
@@ -19,7 +20,7 @@ const NOT_CREDENTIALS: Array<[string, string]> = [
 
 describe("auth bodies", () => {
   const credentials: Credentials = {
-    email: "body@example.com",
+    email: testEmail("body"),
     password: "secret1",
   };
 

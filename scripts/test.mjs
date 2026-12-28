@@ -1,14 +1,29 @@
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import core from "@antelopejs/core/package.json" with { type: "json" };
 
-if (process.platform === "win32" && !process.env.PG_TEST_URL) {
+const { GITHUB_ACTIONS, PG_TEST_URL } = process.env;
+if (process.platform === "win32" && GITHUB_ACTIONS && !PG_TEST_URL) {
   console.log(
-    "skipped: the tests need a Linux PostgreSQL container or PG_TEST_URL",
+    "skipped: Docker on a Windows runner cannot start the Linux PostgreSQL container; set PG_TEST_URL",
   );
   process.exit(0);
 }
 
-const { status } = spawnSync("ajs", ["module", "test", "--timeout", "30000"], {
-  stdio: "inherit",
-  shell: true,
-});
+const ajs = new URL(
+  core.bin.ajs,
+  import.meta.resolve("@antelopejs/core/package.json"),
+);
+const { status } = spawnSync(
+  process.execPath,
+  [
+    fileURLToPath(ajs),
+    "module",
+    "test",
+    "--timeout",
+    "30000",
+    ...process.argv.slice(2),
+  ],
+  { stdio: "inherit" },
+);
 process.exit(status ?? 1);

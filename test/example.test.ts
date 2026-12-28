@@ -6,13 +6,14 @@ import {
   readLogin,
   readTask,
   request,
+  testEmail,
   type Credentials,
   type TaskFields,
 } from "./api.ts";
 
 describe("todo API", () => {
   const credentials: Credentials = {
-    email: "test@example.com",
+    email: testEmail("test"),
     password: "password",
   };
   let token: string;
@@ -88,7 +89,7 @@ describe("task field types", () => {
 
   before(async function () {
     this.timeout(BOOT_HOOK_TIMEOUT_MS);
-    const credentials = { email: "types@example.com", password: "password" };
+    const credentials = { email: testEmail("types"), password: "password" };
     await request("POST", "/auth/register", undefined, credentials);
     const login = await request("POST", "/auth/login", undefined, credentials);
     ({ token } = await readLogin(login));
