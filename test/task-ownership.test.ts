@@ -198,3 +198,30 @@ describe("task ownership", () => {
     assert.strictEqual(kept.title, "alice's to keep");
   });
 });
+
+describe("a task id holding NUL", () => {
+  it("answers it as a missing one, and deletes the tasks beside it", async function () {
+    this.timeout(BOOT_HOOK_TIMEOUT_MS);
+    const { token } = await signIn("nul");
+    const nul = "a%00b";
+    const id = await createTask(token, { title: "beside" });
+
+    const get = await request("GET", `/tasks/get?id=${nul}`, token);
+    assert.strictEqual(get.status, 404);
+    const edit = await request("PUT", `/tasks/edit?id=${nul}`, token, {
+      title: "edited",
+    });
+    assert.strictEqual(edit.status, 404);
+
+    const removeNul = await answer(
+      await request("DELETE", `/tasks/delete?id=${nul}`, token),
+    );
+    assert.deepStrictEqual(removeNul, { status: 200, body: "0" });
+    assert.strictEqual((await getTask(token, id)).title, "beside");
+
+    const removeBoth = await answer(
+      await request("DELETE", `/tasks/delete?id=${nul}&id=${id}`, token),
+    );
+    assert.deepStrictEqual(removeBoth, { status: 200, body: "1" });
+  });
+});

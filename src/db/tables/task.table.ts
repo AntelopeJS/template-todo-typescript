@@ -20,7 +20,7 @@ export class Task extends Table {
   declare title: string;
 
   @Field("string")
-  declare description: string;
+  declare description?: string | null;
 
   @Relation({ to: () => User })
   @Index()
