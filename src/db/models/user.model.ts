@@ -45,7 +45,7 @@ export class UserModel extends UserModelBase {
    */
   async updateUser(
     id: string,
-    userData: Partial<Omit<User, "id" | "createdAt">>,
+    userData: Partial<Omit<User, "_id" | "createdAt">>,
   ) {
     const updateData = {
       ...userData,

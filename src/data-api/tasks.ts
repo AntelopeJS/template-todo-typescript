@@ -47,11 +47,11 @@ function notFound() {
 
 /**
  * The ids among `ids` that name tasks belonging to `caller`, read in one query.
- * Leaves out a missing row, a row without `userId`, and every row when the token
- * has no `userId`.
+ * Leaves out an id PostgreSQL cannot store, a missing row, a row without
+ * `userId`, and every row when the token has no `userId`.
  */
 async function ownTaskIds(model: TaskModel, ids: string[], caller: AuthUser) {
-  const tasks = await model.getBy("_id", ...ids);
+  const tasks = await model.getBy("_id", ...ids.filter(isText));
   return tasks
     .filter(({ userId }) => userId != null && userId === caller.userId)
     .map(({ _id }) => _id);
@@ -102,6 +102,9 @@ const OwnedTaskRoutes = {
       params: Parameters.GetParameters,
       caller: AuthUser,
     ) {
+      if (!isText(params.id)) {
+        throw notFound();
+      }
       const ownTask = DefaultRoutes.WithGetGuard((_ctx, task) => {
         if (task.userId == null || task.userId !== caller.userId) {
           throw notFound();
@@ -205,7 +208,7 @@ export class TaskDataAPI extends DataController(
   @Listable()
   @Validator((value) => value === null || isText(value))
   @Access(AccessMode.ReadWrite)
-  declare description: string;
+  declare description?: string | null;
 
   @Listable()
   @Sortable()
