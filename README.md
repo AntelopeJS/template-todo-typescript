@@ -98,7 +98,7 @@ If you rename the module in `package.json`, rename it in `antelope.config.ts` an
 
 ## Next steps
 
-- [Full-stack tutorial](https://framework.antelopejs.com/docs/guides/full-stack-tutorial): this application, built step by step.
+- [Full-stack tutorial](https://framework.antelopejs.com/docs/guides/full-stack-tutorial): a similar task API built step by step, with other routes and fields than this one.
 - [Database](https://framework.antelopejs.com/docs/guides/database), [Authentication](https://framework.antelopejs.com/docs/guides/authentication) and [Data API](https://framework.antelopejs.com/docs/guides/data-api): the guides behind each part.
 - [Testing](https://framework.antelopejs.com/docs/module-development/testing): write module tests.
 
