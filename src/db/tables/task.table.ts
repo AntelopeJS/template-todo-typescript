@@ -4,13 +4,11 @@ import {
   Index,
   Relation,
   RegisterTable,
+  CreationTime,
+  UpdateTime,
 } from "@antelopejs/interface-database-decorators";
 import { User } from "./user.table";
 
-/**
- * The `tasks` table: a title, a description, a `userId` column that refers
- * to a user, and creation and update date columns.
- */
 @RegisterTable("tasks", "default")
 export class Task extends Table {
   @Field("string")
@@ -27,9 +25,11 @@ export class Task extends Table {
   @Field("string")
   declare userId: string;
 
+  @CreationTime()
   @Field("date")
   declare createdAt: Date;
 
+  @UpdateTime()
   @Field("date")
   declare updatedAt: Date;
 }

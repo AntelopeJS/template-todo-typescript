@@ -67,14 +67,11 @@ async function ownTaskIds(model: TaskModel, ids: string[], caller: AuthUser) {
 async function writableFields(
   host: TaskRouteHost,
   action: "new" | "edit",
-  params: Parameters.NewParameters,
   body: Buffer,
 ) {
   const meta = GetDataControllerMeta(host);
   const data = Validation.ParseBody(body);
-  if (!params.noMandatory) {
-    Validation.MandatoryFields(meta, data, action);
-  }
+  Validation.MandatoryFields(meta, data, action);
   await Validation.ValidateTypes(meta, data);
   const stored = action === "edit" ? {} : undefined;
   return Query.WriteProperties(host, meta, data, action, stored);
@@ -86,11 +83,7 @@ async function writableFields(
  *
  * Appending, rather than prepending, keeps the positional arguments the default
  * `DataController` handlers read, while a request without a token gets a 401
- * and one with an invalid or expired token a 403. `get`, `edit` and `delete`
- * treat another user's task as a missing one; `list` always filters on the
- * caller's `userId`; `new` sets `userId` from the token; `new` and `edit` write
- * through {@link TaskModel}, which sets the dates. `get` looks the task up by
- * its primary key and checks its owner on the row it reads.
+ * and one with an invalid or expired token a 403.
  */
 const OwnedTaskRoutes = {
   get: {
@@ -110,7 +103,7 @@ const OwnedTaskRoutes = {
           throw notFound();
         }
       });
-      return ownTask.func.call(this, ctx, { ...params, index: undefined });
+      return ownTask.func.call(this, ctx, params);
     },
   },
   list: {
@@ -134,12 +127,12 @@ const OwnedTaskRoutes = {
     async func(
       this: TaskRouteHost,
       _ctx: RequestContext,
-      params: Parameters.NewParameters,
+      _params: Parameters.NewParameters,
       body: Buffer,
       caller: AuthUser,
     ) {
-      const fields = await writableFields(this, "new", params, body);
-      return this.taskModel.createTask({ ...fields, userId: caller.userId });
+      const fields = await writableFields(this, "new", body);
+      return this.taskModel.insert({ ...fields, userId: caller.userId });
     },
   },
   edit: {
@@ -152,12 +145,12 @@ const OwnedTaskRoutes = {
       body: Buffer,
       caller: AuthUser,
     ) {
-      const fields = await writableFields(this, "edit", params, body);
+      const fields = await writableFields(this, "edit", body);
       const [ownId] = await ownTaskIds(this.taskModel, [params.id], caller);
       if (ownId === undefined) {
         return notFound();
       }
-      await this.taskModel.updateTask(params.id, fields);
+      await this.taskModel.update(params.id, fields);
       return undefined;
     },
   },
@@ -171,9 +164,6 @@ const OwnedTaskRoutes = {
       caller: AuthUser,
     ) {
       const id = await ownTaskIds(this.taskModel, params.id, caller);
-      if (id.length === 0) {
-        return 0;
-      }
       return DefaultRoutes.Delete.func.call(this, ctx, { id });
     },
   },
