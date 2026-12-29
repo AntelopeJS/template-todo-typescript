@@ -28,9 +28,9 @@ my-todo/
 ├── test/
 │   ├── example.test.ts       # calls the API of the running module
 │   └── task-ownership.test.ts # one user cannot reach another user's tasks
-├── antelope.config.ts        # the project configuration, with the PostgreSQL module already listed
+├── antelope.config.ts        # the project configuration, with the PostgreSQL and auth-jwt modules already listed
 ├── compose.yaml              # local PostgreSQL for development
-├── .env.example              # the POSTGRES_URL override
+├── .env.example              # the POSTGRES_URL and JWT_SECRET overrides
 ├── antelope.test.ts          # test configuration: API, auth-jwt and a throwaway PostgreSQL
 ├── package.json
 └── tsconfig.json
@@ -46,7 +46,9 @@ cd my-todo
 npx @antelopejs/core project modules install --yes
 ```
 
-The template ships an `antelope.config.ts` that already lists `@antelopejs/postgres`, so `npx @antelopejs/core project modules install --yes` adds only the API and auth-jwt modules next to it, with a default configuration. The project serves the API on `http://localhost:8080`, connects to PostgreSQL at `postgres://postgres:postgres@localhost:5432/antelopejs`, and sets a placeholder JWT secret. Change the secret and the connection string there before you deploy, or set the connection string with the `POSTGRES_URL` environment variable (see `.env.example`).
+The template ships an `antelope.config.ts` that already lists `@antelopejs/postgres` and `@antelopejs/auth-jwt`, so `npx @antelopejs/core project modules install --yes` adds only the API module next to them, with a default configuration. The project serves the API on `http://localhost:8080`, connects to PostgreSQL at `postgres://postgres:postgres@localhost:5432/antelopejs`, and signs its tokens with the secret `dev`.
+
+The `dev` secret works in development only: `ajs project start` refuses to start with it. Before you deploy, set the `JWT_SECRET` environment variable to a random value, such as the output of `openssl rand -base64 48`, and `POSTGRES_URL` to your database (see `.env.example`). Also set `publicBaseUrl`, the public URL of your API, in the config of the API module, which requires it in production.
 
 Several modules implement `@antelopejs/interface-database`, and `modules install` would pick one by the order of the interface's list, so the template names its database itself. To use another one, replace the `postgres` entry in `antelope.config.ts`.
 

@@ -20,8 +20,17 @@ export default defineConfig({
       },
       config: { url: "postgres://postgres:postgres@localhost:5432/antelopejs" },
     },
+    "auth-jwt": {
+      source: {
+        type: "package",
+        package: "@antelopejs/auth-jwt",
+        version: "~1.4.0",
+      },
+      config: { secret: "dev" },
+    },
   },
   envOverrides: {
     POSTGRES_URL: "modules.postgres.config.url",
+    JWT_SECRET: "modules.auth-jwt.config.secret",
   },
 });
