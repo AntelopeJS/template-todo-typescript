@@ -1,3 +1,4 @@
+import assert from "node:assert";
 import { createServer, type AddressInfo, type Server } from "node:net";
 
 function isTcpAddress(
@@ -13,10 +14,7 @@ export function findFreePort(): Promise<number> {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
-      if (!isTcpAddress(address)) {
-        server.close(() => reject(new Error("The server has no TCP port")));
-        return;
-      }
+      assert.ok(isTcpAddress(address));
       server.close(() => resolve(address.port));
     });
   });

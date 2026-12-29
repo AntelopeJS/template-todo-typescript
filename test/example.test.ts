@@ -3,33 +3,42 @@ import {
   BOOT_HOOK_TIMEOUT_MS,
   readIds,
   readList,
-  readLogin,
+  readProfile,
   readTask,
   request,
-  testEmail,
-  type Credentials,
+  requestText,
+  signIn,
+  type Session,
   type TaskFields,
 } from "./api.ts";
 
 describe("todo API", () => {
-  const credentials: Credentials = {
-    email: testEmail("test"),
-    password: "password",
-  };
+  let session: Session;
   let token: string;
+  let registeredAfter: number;
 
   before(async function () {
     this.timeout(BOOT_HOOK_TIMEOUT_MS);
-    const register = await request(
-      "POST",
-      "/auth/register",
-      undefined,
-      credentials,
+    registeredAfter = Date.now();
+    session = await signIn("test");
+    ({ token } = session);
+  });
+
+  it("returns the authenticated user profile with timestamps", async () => {
+    const response = await request("GET", "/auth/me", token);
+    assert.strictEqual(response.status, 200);
+    const profile = await readProfile(response);
+    assert.strictEqual(profile.id, session.userId);
+    assert.strictEqual(profile.email, session.email);
+    assert.strictEqual(Object.hasOwn(profile, "authenticated"), false);
+    assert.ok(
+      Date.parse(profile.createdAt) >= registeredAfter,
+      `createdAt is ${profile.createdAt}`,
     );
-    assert.ok(register.ok, `POST /auth/register returned ${register.status}`);
-    const login = await request("POST", "/auth/login", undefined, credentials);
-    assert.strictEqual(login.status, 200);
-    ({ token } = await readLogin(login));
+    assert.ok(
+      Date.parse(profile.updatedAt) >= registeredAfter,
+      `updatedAt is ${profile.updatedAt}`,
+    );
   });
 
   it("rejects a task body that is not a JSON object", async () => {
@@ -89,10 +98,7 @@ describe("task field types", () => {
 
   before(async function () {
     this.timeout(BOOT_HOOK_TIMEOUT_MS);
-    const credentials = { email: testEmail("types"), password: "password" };
-    await request("POST", "/auth/register", undefined, credentials);
-    const login = await request("POST", "/auth/login", undefined, credentials);
-    ({ token } = await readLogin(login));
+    ({ token } = await signIn("types"));
   });
 
   const REFUSED: Array<[string, string]> = [
@@ -107,14 +113,7 @@ describe("task field types", () => {
 
   for (const [name, body] of REFUSED) {
     it(`answers 400 to a new task with ${name}`, async () => {
-      const response = await fetch(`${process.env.TEST_API_URL}/tasks/new`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-antelopejs-auth": token,
-        },
-        body,
-      });
+      const response = await requestText("POST", "/tasks/new", body, token);
       assert.strictEqual(response.status, 400);
     });
   }

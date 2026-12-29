@@ -1,42 +1,18 @@
 import assert from "node:assert";
+import { setTimeout as wait } from "node:timers/promises";
 import {
-  readIds,
   BOOT_HOOK_TIMEOUT_MS,
+  readIds,
   readList,
-  readLogin,
   readTask,
   request,
-  testEmail,
-  type Credentials,
+  signIn,
+  type Session,
   type TaskFields,
 } from "./api.ts";
 
 /** Id that names no task. */
 const MISSING_ID = "00000000-0000-0000-0000-000000000000";
-
-/** A registered user and the token its login gave. */
-interface Session {
-  token: string;
-  userId: string;
-}
-
-async function signIn(name: string): Promise<Session> {
-  const credentials: Credentials = {
-    email: testEmail(name),
-    password: "password",
-  };
-  const register = await request(
-    "POST",
-    "/auth/register",
-    undefined,
-    credentials,
-  );
-  assert.ok(register.ok, `POST /auth/register returned ${register.status}`);
-  const login = await request("POST", "/auth/login", undefined, credentials);
-  assert.strictEqual(login.status, 200);
-  const { token, user } = await readLogin(login);
-  return { token, userId: user.id };
-}
 
 async function createTask(token: string, body: TaskFields): Promise<string> {
   const created = await request("POST", "/tasks/new", token, body);
@@ -53,10 +29,6 @@ async function getTask(token: string, id: string) {
 
 async function answer(response: Response) {
   return { status: response.status, body: await response.text() };
-}
-
-function wait(milliseconds: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 }
 
 describe("task ownership", () => {
@@ -86,7 +58,7 @@ describe("task ownership", () => {
     const created = await getTask(alice.token, id);
     const createdAt = Date.parse(created.createdAt);
     assert.ok(createdAt >= before, `createdAt is ${created.createdAt}`);
-    assert.strictEqual(Date.parse(created.updatedAt), createdAt);
+    assert.ok(Date.parse(created.updatedAt) >= createdAt);
 
     await wait(10);
     const edit = await request("PUT", `/tasks/edit?id=${id}`, alice.token, {

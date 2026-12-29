@@ -2,13 +2,12 @@
 
 An AntelopeJS module template: a todo API with JWT authentication, on `@antelopejs/interface-api`, `interface-auth`, `interface-data-api` and the database interfaces. `ajs` copies the repository, this file included, into each module it creates from the template, without `.agents`, `.claude/skills`, `renovate.json` and `.github/workflows/module-locks.yml`.
 
-The `@antelopejs/core` skills sync into `.claude/skills` and `.agents/skills` on install (run `/antelopejs:sync-skills` in an older project); start with the `antelopejs` skill.
+The `@antelopejs/core` skills sync into `.claude/skills` and `.agents/skills` on install; start with the `antelopejs` skill.
 
 ## Layout
 
-- `src/index.ts` imports `./db`, `./routes` and `./data-api`. Those imports register the decorated tables, models and controllers, so keep them even though nothing reads their exports.
-- `src/db/tables` and `src/db/models` hold the schema; `src/routes` holds the auth controller; `src/data-api` holds the task CRUD controller.
-- `test/` holds the mocha suites. `antelope.test.ts` is their configuration for `ajs module test`: it builds the module with the project's own `tsc`, run by `node` without `npx`, starts it with `@antelopejs/api`, `@antelopejs/auth-jwt` and `@antelopejs/postgres`, serves the API on a free port, and starts a throwaway PostgreSQL container with Testcontainers.
+- `src/index.ts` imports `./routes/auth` and `./data-api/tasks`. Those imports register the decorated tables, models and controllers, so keep them even though nothing reads their exports.
+- `antelope.test.ts` runs the project's own `tsc` through `node`, without `npx`.
 - The module name `antelopejs-module` appears in `package.json`, `antelope.test.ts` and `antelope.config.ts`; rename it in all three.
 
 ## Versions

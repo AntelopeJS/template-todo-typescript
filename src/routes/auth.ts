@@ -2,23 +2,19 @@ import {
   Controller,
   Post,
   Get,
-  Context,
-  RequestContext,
   HTTPResult,
   RawBody,
 } from "@antelopejs/interface-api";
 import { SignRaw, Authentication } from "@antelopejs/interface-auth";
 import { IsDuplicateKeyError } from "@antelopejs/interface-database";
 import { Model } from "@antelopejs/interface-database-decorators";
-import { User, UserModel } from "../db";
+import { UserModel } from "../db/models/user.model";
+import { User } from "../db/tables/user.table";
 
 const TOKEN_EXPIRY = "24h";
 
 /** The email and password that a registration or login body carries. */
-interface Credentials {
-  email: string;
-  password: string;
-}
+type Credentials = Pick<User, "email" | "password">;
 
 function isCredentials(value: unknown): value is Credentials {
   return (
@@ -59,14 +55,22 @@ function emailTaken() {
   return new HTTPResult(409, "User with this email already exists");
 }
 
+function requireCredentials(body: Buffer): Credentials {
+  const credentials = readCredentials(body);
+  if (!credentials?.email || !credentials.password) {
+    throw new HTTPResult(400, "Email and password are required");
+  }
+  if (credentials.email.includes("\0")) {
+    throw invalidEmail();
+  }
+  return credentials;
+}
+
 /**
  * Authentication routes under `/auth`: registration, login and the current
  * user's profile.
  */
 export class AuthController extends Controller("/auth") {
-  @Context()
-  declare context: RequestContext;
-
   @Model(UserModel, "default")
   declare userModel: UserModel;
 
@@ -78,23 +82,14 @@ export class AuthController extends Controller("/auth") {
    */
   @Post("/register")
   async register(@RawBody() body: Buffer) {
-    const credentials = readCredentials(body);
-    if (!credentials?.email || !credentials.password) {
-      return new HTTPResult(400, "Email and password are required");
-    }
-    const { email, password } = credentials;
+    const { email, password } = requireCredentials(body);
 
-    if (email.includes("\0") || email.length > MAX_EMAIL_LENGTH) {
+    if (email.length > MAX_EMAIL_LENGTH) {
       return invalidEmail();
     }
 
     if (password.length < 6) {
       return new HTTPResult(400, "Password must be at least 6 characters long");
-    }
-
-    const existingUser = await this.userModel.getUserByEmail(email);
-    if (existingUser) {
-      return emailTaken();
     }
 
     try {
@@ -116,15 +111,7 @@ export class AuthController extends Controller("/auth") {
    */
   @Post("/login")
   async login(@RawBody() body: Buffer) {
-    const credentials = readCredentials(body);
-    if (!credentials?.email || !credentials.password) {
-      return new HTTPResult(400, "Email and password are required");
-    }
-    const { email, password } = credentials;
-
-    if (email.includes("\0")) {
-      return invalidEmail();
-    }
+    const { email, password } = requireCredentials(body);
 
     const user = await this.userModel.getUserByEmail(email);
     const isPasswordMatch = await (user ?? new User()).testHashAsync(
@@ -170,7 +157,6 @@ export class AuthController extends Controller("/auth") {
       email: user.email,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
-      authenticated: true,
     };
   }
 }

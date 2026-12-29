@@ -34,9 +34,24 @@ export interface TaskView {
 }
 
 /** A successful `POST /auth/login` answer. */
-export interface LoginView {
+interface LoginView {
   token: string;
   user: { id: string };
+}
+
+/** A registered user and the token its login gave. */
+export interface Session {
+  token: string;
+  userId: string;
+  email: string;
+}
+
+/** A `GET /auth/me` answer. */
+export interface ProfileView {
+  id: string;
+  email: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** A `GET /tasks/list` answer. */
@@ -76,6 +91,20 @@ function isLoginView(value: unknown): value is LoginView {
   );
 }
 
+function isProfileView(value: unknown): value is ProfileView {
+  return (
+    isObject(value) &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "email" in value &&
+    typeof value.email === "string" &&
+    "createdAt" in value &&
+    typeof value.createdAt === "string" &&
+    "updatedAt" in value &&
+    typeof value.updatedAt === "string"
+  );
+}
+
 function isListView(value: unknown): value is ListView {
   return (
     isObject(value) &&
@@ -102,23 +131,29 @@ export function request(
   token?: string,
   body?: Credentials | TaskFields | null,
 ): Promise<Response> {
-  return fetch(`${API_URL}${path}`, {
+  return requestText(
     method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { "x-antelopejs-auth": token }),
-    },
-    ...(body !== undefined && { body: JSON.stringify(body) }),
-  });
+    path,
+    body !== undefined ? JSON.stringify(body) : undefined,
+    token,
+  );
 }
 
 /** Sends `text` as the body of a request, whatever it holds. */
 export function requestText(
   method: string,
   path: string,
-  text: string,
+  text?: string,
+  token?: string,
 ): Promise<Response> {
-  return fetch(`${API_URL}${path}`, { method, body: text });
+  return fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { "x-antelopejs-auth": token }),
+    },
+    ...(text !== undefined && { body: text }),
+  });
 }
 
 async function readAs<Answer>(
@@ -131,8 +166,32 @@ async function readAs<Answer>(
 }
 
 /** The answer of a login that succeeded. */
-export function readLogin(response: Response): Promise<LoginView> {
+function readLogin(response: Response): Promise<LoginView> {
   return readAs(response, isLoginView);
+}
+
+/** Registers and logs in a fresh test user named `name`. */
+export async function signIn(name: string): Promise<Session> {
+  const credentials: Credentials = {
+    email: testEmail(name),
+    password: "password",
+  };
+  const register = await request(
+    "POST",
+    "/auth/register",
+    undefined,
+    credentials,
+  );
+  assert.ok(register.ok, `POST /auth/register returned ${register.status}`);
+  const login = await request("POST", "/auth/login", undefined, credentials);
+  assert.strictEqual(login.status, 200);
+  const { token, user } = await readLogin(login);
+  return { token, userId: user.id, email: credentials.email };
+}
+
+/** The answer of `GET /auth/me`. */
+export function readProfile(response: Response): Promise<ProfileView> {
+  return readAs(response, isProfileView);
 }
 
 /** The answer of `GET /tasks/get`. */

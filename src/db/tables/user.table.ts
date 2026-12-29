@@ -5,12 +5,10 @@ import {
   HashModifier,
   Hashed,
   RegisterTable,
+  CreationTime,
+  UpdateTime,
 } from "@antelopejs/interface-database-decorators";
 
-/**
- * The `users` table: an email no other user has, a password that `@Hashed()`
- * stores only as a hash, and the creation and update dates.
- */
 @RegisterTable("users", "default")
 export class User extends Table.with(HashModifier) {
   @Field("string")
@@ -24,9 +22,11 @@ export class User extends Table.with(HashModifier) {
   @Field("string")
   declare password: string;
 
+  @CreationTime()
   @Field("date")
   declare createdAt: Date;
 
+  @UpdateTime()
   @Field("date")
   declare updatedAt: Date;
 }
