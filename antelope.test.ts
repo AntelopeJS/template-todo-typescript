@@ -21,14 +21,14 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/api",
-        version: "~1.10.0",
+        version: "~1.11.1",
       },
     },
     "auth-jwt": {
       source: {
         type: "package",
         package: "@antelopejs/auth-jwt",
-        version: "~1.3.0",
+        version: "~1.4.0",
       },
       config: {
         secret:
@@ -39,7 +39,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/postgres",
-        version: "~0.4.6",
+        version: "~0.5.0",
       },
     },
   },
